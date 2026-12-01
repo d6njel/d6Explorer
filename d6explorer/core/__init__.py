@@ -1,0 +1,1 @@
+"""Programmlogik ohne Widgets."""

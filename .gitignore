@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+tests/_artifacts/
+PLAN*.md
+build/
+dist/
+*.AppImage
+squashfs-root/
+AppDir/
+WEITER.md

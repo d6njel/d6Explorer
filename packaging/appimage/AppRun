@@ -1,0 +1,27 @@
+#!/bin/sh
+# Startet das mitgelieferte Python. Variablen, die Qt/Python aus dem System umlenken würden,
+# werden gemerkt und für fremde Programme wiederhergestellt (d6explorer/util/proc.py).
+HERE="$(dirname "$(readlink -f "$0")")"
+D6X_HOST_SAVED=""
+for name in LD_LIBRARY_PATH PYTHONHOME PYTHONPATH QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH \
+        QML2_IMPORT_PATH QT_STYLE_OVERRIDE QT_QPA_PLATFORMTHEME; do
+    eval "is_set=\${$name+1}"
+    [ -n "$is_set" ] || continue
+    eval "value=\$$name"
+    if [ "$name" = QT_QPA_PLATFORMTHEME ]; then
+        case "$value" in
+            gtk3 | xdgdesktopportal)
+                if [ -e "$HERE/usr/python/lib/python3.13/site-packages/PySide6/Qt/plugins/platformthemes/libq$value.so" ]; then
+                    continue
+                fi
+                ;;
+        esac
+    fi
+    export "D6X_HOST_$name=$value"
+    D6X_HOST_SAVED="$D6X_HOST_SAVED $name"
+    unset "$name"
+done
+export D6X_HOST_SAVED
+export D6X_APPIMAGE=1
+export APPDIR="${APPDIR:-$HERE}"
+exec "$HERE/usr/python/bin/python3" -E -s "$HERE/usr/app/d6explorer.py" "$@"

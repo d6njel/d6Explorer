@@ -1,0 +1,1 @@
+"""Oberfläche (Qt-Widgets)."""

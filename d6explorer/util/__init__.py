@@ -1,0 +1,1 @@
+"""Kleine Hilfsfunktionen ohne Oberfläche."""

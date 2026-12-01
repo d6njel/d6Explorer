@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=d6Explorer
+GenericName=Dateimanager
+Comment=Dateien und Ordner verwalten
+Exec=d6explorer %U
+Icon=d6explorer
+Terminal=false
+Categories=Qt;System;FileTools;FileManager;
+MimeType=inode/directory;
+StartupNotify=true
+StartupWMClass=d6explorer
+Keywords=Dateien;Ordner;Explorer;Dateimanager;
