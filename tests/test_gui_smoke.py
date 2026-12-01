@@ -1,4 +1,5 @@
 """Rauchtest der Oberfläche (offscreen): Bedienung durchspielen und Screenshots erzeugen."""
+import json
 import os
 import shutil
 import time
@@ -17,6 +18,7 @@ from tests.base import ROOT, app, wait_until
 from d6explorer import paths
 from d6explorer.app import AppContext, argument_uris, create_application, parse_arguments, start_locations
 from d6explorer.core import clipboard, devices, trash
+from d6explorer.core.devices import parse_lsblk
 from d6explorer.core.jobs import Job, Question
 from d6explorer.core.location import Location
 from d6explorer.ui import contextmenu, dnd
@@ -80,6 +82,23 @@ def _pdf() -> bytes:
     return bytes(data)
 
 
+def _node(name, kind="part", fstype=None, size=10**9, mounts=(), children=(), **extra):
+    return {"name": name, "path": f"/dev/{name}", "type": kind, "size": size, "fstype": fstype,
+            "label": extra.get("label"), "partlabel": None, "uuid": extra.get("uuid"),
+            "mountpoints": list(mounts) or [None], "rm": extra.get("rm", False),
+            "hotplug": extra.get("hotplug", False), "tran": extra.get("tran"), "model": None, "ro": False,
+            "children": list(children)}
+
+
+DEMO_LSBLK = json.dumps({"blockdevices": [
+    _node("nvme0n1", "disk", tran="nvme", children=[
+        _node("nvme0n1p1", fstype="vfat", size=629 * 10**6, mounts=["/boot/efi"]),
+        _node("nvme0n1p2", fstype="btrfs", size=500 * 10**9, mounts=["/home", "/"], uuid="u2"),
+        _node("nvme0n1p3", fstype="ntfs", size=500 * 10**9, label="Daten", uuid="u3")]),
+    _node("sda", "disk", tran="usb", rm=True, hotplug=True, children=[
+        _node("sda1", fstype="vfat", label="USB-Stick", size=32 * 10**9, mounts=["/run/media/demo/USB-Stick"])])]})
+
+
 class GuiSmokeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -96,6 +115,11 @@ class GuiSmokeTest(unittest.TestCase):
             cls.ctx.tags.set_tag([str(cls.demo / "Entwürfe")], color, True)
         cls.ctx.tags.set_tag([str(cls.demo / "notizen.txt")], "blue", True)
         cls.ctx.bookmarks.add(str(cls.demo), "Projekte")
+        cls.fake_devices = None
+        if os.environ.get("D6X_DEMO_DEVICES") == "1":
+            # Für veröffentlichte Screenshots: erfundene Laufwerke statt der echten des Rechners.
+            cls.fake_devices = mock.patch.object(devices, "list_devices", return_value=parse_lsblk(DEMO_LSBLK))
+            cls.fake_devices.start()
         cls.ctx.monitor.refresh()  # echtes lsblk, nur lesend
         cls.window = cls.ctx.new_window([Location.file(cls.demo)])
         cls.window.resize(1180, 760)
@@ -110,6 +134,8 @@ class GuiSmokeTest(unittest.TestCase):
         cls.ctx.app.setStyleSheet("")
         cls.ctx.app.setPalette(QPalette())
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        if cls.fake_devices:
+            cls.fake_devices.stop()
         shutil.rmtree(cls.demo, ignore_errors=True)
         trash.empty_all()
 

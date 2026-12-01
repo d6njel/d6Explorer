@@ -6,6 +6,16 @@ geteilte Ansicht, Vorschaubilder (auch für Videos), Ordnergrößen, eine frei s
 und auf Wunsch ausgeblendete Systempartitionen. Er ist mit Python und Qt (PySide6) geschrieben.
 Die ausführliche Anleitung steht in [DOKUMENTATION.md](DOKUMENTATION.md).
 
+## Screenshots
+
+![Symbolansicht (hell)](docs/screenshots/symbolansicht-hell.png)
+
+![Detailansicht (dunkel)](docs/screenshots/details-dunkel.png)
+
+![Suche mit Filtern](docs/screenshots/suche.png)
+
+![Kontextmenü](docs/screenshots/kontextmenue.png)
+
 ## Herunterladen und starten
 
 1. Auf der [Releases-Seite](https://github.com/d6njel/d6Explorer/releases/latest) die Datei
